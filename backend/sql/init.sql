@@ -9,9 +9,9 @@ INSERT INTO users (username, password, real_name, phone, email, role, is_active,
 ('customer1', '$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewKyNiAYMyzJ/I1K', '张先生', '13700137001', 'c1@hk.com', 'customer', 1, NOW());
 
 -- WorkerProfiles (password for all sample users is '123456')
-INSERT INTO worker_profiles (user_id, id_card, gender, age, experience, skills, service_area, rating, review_count, status, created_at) VALUES
-(2, '110101199001011234', 'female', 45, 8, '日常保洁、深度清洁、擦玻璃', '朝阳区', 4.8, 12, 'approved', NOW()),
-(3, '110101198505056789', 'male', 40, 10, '水电维修、管道疏通、家电清洗', '海淀区', 4.9, 20, 'approved', NOW());
+INSERT INTO worker_profiles (user_id, id_card, gender, age, experience, skills, service_area, rating, rating_attitude, rating_skill, rating_punctuality, review_count, status, created_at) VALUES
+(2, '110101199001011234', 'female', 45, 8, '日常保洁、深度清洁、擦玻璃', '朝阳区', 4.8, 4.9, 4.7, 4.8, 12, 'approved', NOW()),
+(3, '110101198505056789', 'male', 40, 10, '水电维修、管道疏通、家电清洗', '海淀区', 4.9, 5.0, 4.9, 4.8, 20, 'approved', NOW());
 
 -- ServiceCategories
 INSERT INTO service_categories (name, description, icon, sort_order, is_active, created_at) VALUES

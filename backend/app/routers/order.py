@@ -57,15 +57,29 @@ def review_order(order_id: int, data: ReviewInput, db: Session = Depends(get_db)
     order = db.query(Order).filter(Order.id == order_id, Order.customer_id == current_user.id).first()
     if not order or order.status != "completed":
         raise HTTPException(status_code=400, detail="Can only review completed orders")
-    order.rating = data.rating
+    order.rating_attitude = data.rating_attitude
+    order.rating_skill = data.rating_skill
+    order.rating_punctuality = data.rating_punctuality
+    order.rating = round(data.rating_attitude * 0.4 + data.rating_skill * 0.4 + data.rating_punctuality * 0.2)
     order.review = data.review
     db.commit()
     if order.worker_id:
         profile = db.query(WorkerProfile).filter(WorkerProfile.user_id == order.worker_id).first()
         if profile:
-            all_ratings = [o.rating for o in db.query(Order).filter(Order.worker_id == order.worker_id, Order.rating != None).all()]
-            profile.review_count = len(all_ratings)
-            profile.rating = sum(all_ratings) / len(all_ratings) if all_ratings else 5.0
+            reviewed_orders = db.query(Order).filter(
+                Order.worker_id == order.worker_id,
+                Order.rating != None
+            ).all()
+            profile.review_count = len(reviewed_orders)
+            if reviewed_orders:
+                all_ratings = [o.rating for o in reviewed_orders]
+                all_attitude = [o.rating_attitude for o in reviewed_orders if o.rating_attitude]
+                all_skill = [o.rating_skill for o in reviewed_orders if o.rating_skill]
+                all_punctuality = [o.rating_punctuality for o in reviewed_orders if o.rating_punctuality]
+                profile.rating = sum(all_ratings) / len(all_ratings) if all_ratings else 5.0
+                profile.rating_attitude = sum(all_attitude) / len(all_attitude) if all_attitude else 5.0
+                profile.rating_skill = sum(all_skill) / len(all_skill) if all_skill else 5.0
+                profile.rating_punctuality = sum(all_punctuality) / len(all_punctuality) if all_punctuality else 5.0
             db.commit()
     db.refresh(order)
     return order

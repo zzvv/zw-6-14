@@ -19,13 +19,25 @@
       </el-table-column>
     </el-table>
 
-    <el-dialog v-model="dialogVisible" title="评价" width="400px">
-      <el-form :model="reviewForm">
-        <el-form-item label="评分">
-          <el-rate v-model="reviewForm.rating" />
+    <el-dialog v-model="dialogVisible" title="评价" width="500px">
+      <el-form :model="reviewForm" label-width="100px">
+        <el-form-item label="服务态度">
+          <el-rate v-model="reviewForm.rating_attitude" show-text />
         </el-form-item>
-        <el-form-item label="评价">
-          <el-input v-model="reviewForm.review" type="textarea" />
+        <el-form-item label="专业技能">
+          <el-rate v-model="reviewForm.rating_skill" show-text />
+        </el-form-item>
+        <el-form-item label="准时程度">
+          <el-rate v-model="reviewForm.rating_punctuality" show-text />
+        </el-form-item>
+        <el-form-item label="加权总分">
+          <el-rate :model-value="weightedScore" disabled show-text />
+          <span style="margin-left: 8px; color: #909399; font-size: 12px">
+            （态度40% + 技能40% + 准时20%）
+          </span>
+        </el-form-item>
+        <el-form-item label="评价内容">
+          <el-input v-model="reviewForm.review" type="textarea" :rows="3" placeholder="请输入您的评价..." />
         </el-form-item>
       </el-form>
       <template #footer>
@@ -37,14 +49,19 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import request from '../../api/request'
 import { ElMessage } from 'element-plus'
 
 const orders = ref([])
 const dialogVisible = ref(false)
 const currentOrder = ref(null)
-const reviewForm = ref({ rating: 5, review: '' })
+const reviewForm = ref({ rating_attitude: 5, rating_skill: 5, rating_punctuality: 5, review: '' })
+
+const weightedScore = computed(() => {
+  const { rating_attitude, rating_skill, rating_punctuality } = reviewForm.value
+  return Math.round(rating_attitude * 0.4 + rating_skill * 0.4 + rating_punctuality * 0.2)
+})
 
 onMounted(async () => {
   orders.value = await request.get('/orders/my')
@@ -61,7 +78,7 @@ function statusLabel(s) {
 
 function openReview(row) {
   currentOrder.value = row
-  reviewForm.value = { rating: 5, review: '' }
+  reviewForm.value = { rating_attitude: 5, rating_skill: 5, rating_punctuality: 5, review: '' }
   dialogVisible.value = true
 }
 

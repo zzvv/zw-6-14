@@ -40,6 +40,9 @@ class WorkerProfileOut(WorkerProfileBase):
     id: int
     user_id: int
     rating: Decimal
+    rating_attitude: Decimal
+    rating_skill: Decimal
+    rating_punctuality: Decimal
     review_count: int
     status: str
     created_at: datetime
@@ -99,6 +102,9 @@ class OrderOut(BaseModel):
     total_amount: Optional[Decimal] = None
     status: str
     rating: Optional[int] = None
+    rating_attitude: Optional[int] = None
+    rating_skill: Optional[int] = None
+    rating_punctuality: Optional[int] = None
     review: Optional[str] = None
     created_at: datetime
     updated_at: datetime
@@ -106,7 +112,9 @@ class OrderOut(BaseModel):
         from_attributes = True
 
 class ReviewInput(BaseModel):
-    rating: int = Field(..., ge=1, le=5)
+    rating_attitude: int = Field(..., ge=1, le=5)
+    rating_skill: int = Field(..., ge=1, le=5)
+    rating_punctuality: int = Field(..., ge=1, le=5)
     review: Optional[str] = None
 
 class ScheduleBase(BaseModel):
@@ -129,3 +137,14 @@ class StatsOut(BaseModel):
     today_orders: int
     pending_orders: int
     completed_orders: int
+
+class RatingDistributionOut(BaseModel):
+    avg_rating: Decimal
+    avg_attitude: Decimal
+    avg_skill: Decimal
+    avg_punctuality: Decimal
+    review_count: int
+    attitude_dist: List[int]
+    skill_dist: List[int]
+    punctuality_dist: List[int]
+    recent_reviews: List[dict]

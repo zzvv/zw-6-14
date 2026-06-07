@@ -17,6 +17,10 @@
           <el-icon><List /></el-icon>
           <span>我的订单</span>
         </el-menu-item>
+        <el-menu-item index="/worker/profile" v-if="user?.role === 'worker'">
+          <el-icon><User /></el-icon>
+          <span>我的档案</span>
+        </el-menu-item>
         <el-menu-item index="/worker/orders" v-if="user?.role === 'worker'">
           <el-icon><List /></el-icon>
           <span>我的任务</span>
@@ -57,7 +61,7 @@
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '../stores/user'
-import { Odometer, Goods, List, Calendar, Setting } from '@element-plus/icons-vue'
+import { Odometer, Goods, List, Calendar, Setting, User } from '@element-plus/icons-vue'
 
 const store = useUserStore()
 const router = useRouter()
